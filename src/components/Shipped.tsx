@@ -1,73 +1,67 @@
 import type { Project } from '@/lib/content/types';
-import { toneBlock } from '@/lib/tones';
-import SectionHeading from './SectionHeading';
-import { tileVisuals } from './tiles';
+import ProjectViz from './ProjectViz';
+import { SectionHeading, extProps, wrap } from './ui';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-function ProjectTile({ project: p, index }: { project: Project; index: number }) {
-  const Visual = p.visual ? tileVisuals[p.visual] : undefined;
+// Bento rhythm on wide screens: wide + normal, then normal + wide, repeating.
+const isWide = (i: number) => i % 4 === 0 || i % 4 === 3;
+
+function Tile({ p, i }: { p: Project; i: number }) {
+  const featured = i === 0; // the first project is the solid indigo tile
+  const Tag = p.href ? 'a' : 'article';
 
   return (
-    <li
-      className={`flex min-w-0 grow flex-col border-2 border-paper shadow-hard transition-[translate,box-shadow] duration-200 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-hard-md motion-reduce:transition-none ${
-        p.size === 'wide' ? 'basis-[560px]' : 'basis-[340px]'
-      } ${toneBlock[p.tone]}`}
+    <Tag
+      {...(p.href ? { href: p.href, ...extProps(p.href) } : {})}
+      className={`flex flex-col gap-3.5 rounded-[18px] border p-[22px] transition-[translate,border-color] duration-200 hover:-translate-y-[3px] motion-reduce:transition-none ${
+        isWide(i) ? 'md:col-span-2' : ''
+      } ${featured ? 'border-a1 bg-a1 text-on1' : 'border-line bg-card hover:border-a2'}`}
     >
-      <div className="flex items-center justify-between border-b-2 border-current/25 px-5 py-3 font-mono text-[11px] font-bold tracking-[0.18em] uppercase">
+      <div className={`flex justify-between text-[13px] ${featured ? 'text-on1/80' : 'text-muted'}`}>
         <span>
-          {pad(index + 1)} / {p.kind}
+          {pad(i + 1)} · {p.kind}
         </span>
-        <span aria-hidden className="tracking-normal opacity-60">
-          ■ ■ ■
-        </span>
+        {p.href && <span aria-hidden>↗</span>}
       </div>
 
-      <div className="flex flex-1 flex-col gap-7 p-5 sm:p-6">
-        {Visual && (
-          <div aria-hidden>
-            <Visual />
-          </div>
-        )}
-
-        <div className="mt-auto">
-          <h3 className="font-display text-[clamp(24px,2.4vw,32px)] leading-[1.05] font-bold tracking-tight">{p.title}</h3>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed opacity-80">{p.desc}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {p.tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-full border-2 border-current px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase"
-              >
-                {t}
-              </span>
-            ))}
-            {p.href && (
-              <a
-                href={p.href}
-                target="_blank"
-                rel="noopener"
-                className="ml-auto font-mono text-xs font-extrabold tracking-wider uppercase underline-offset-4 hover:underline"
-              >
-                View project ↗
-              </a>
-            )}
-          </div>
+      {p.visual && (
+        <div
+          aria-hidden
+          className={`rounded-xl p-3.5 font-mono text-xs leading-relaxed ${featured ? 'bg-on1/12 text-on1' : 'bg-a4 text-ink'}`}
+        >
+          <ProjectViz visual={p.visual} />
         </div>
-      </div>
-    </li>
+      )}
+
+      <h3 className="font-display text-[22px] leading-[1.15] font-bold tracking-[-0.02em]">{p.title}</h3>
+      <p className={`text-[15px] ${featured ? 'text-on1/80' : 'text-muted'}`}>{p.desc}</p>
+
+      {p.tags.length > 0 && (
+        <div className="mt-auto flex flex-wrap gap-1.5">
+          {p.tags.map((t) => (
+            <span
+              key={t}
+              className={`rounded-full border px-2.5 py-0.5 text-xs ${featured ? 'border-on1/35' : 'border-line'}`}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
+    </Tag>
   );
 }
 
 export default function Shipped({ projects }: { projects: Project[] }) {
   return (
-    <section id="shipped" className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 lg:py-28">
-      <SectionHeading index="02" kicker="Work" solid="Things I" outline="Shipped" />
-      <ul className="mt-14 flex flex-wrap gap-6">
+    <section id="work" className={`${wrap} py-[clamp(56px,8vw,104px)]`}>
+      <SectionHeading title="Things I shipped" note="Each one started as a question I couldn’t stop thinking about." />
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p, i) => (
-          <ProjectTile key={p.id} project={p} index={i} />
+          <Tile key={p.id} p={p} i={i} />
         ))}
-      </ul>
+      </div>
     </section>
   );
 }

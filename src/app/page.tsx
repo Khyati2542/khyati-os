@@ -1,9 +1,8 @@
 import AskAgent from '@/components/AskAgent';
 import Contact from '@/components/Contact';
 import FieldNotes from '@/components/FieldNotes';
+import Header from '@/components/Header';
 import Hero from '@/components/Hero';
-import Nav from '@/components/Nav';
-import PeriodicTable from '@/components/PeriodicTable';
 import Route from '@/components/Route';
 import Shipped from '@/components/Shipped';
 import Ticker from '@/components/Ticker';
@@ -12,7 +11,7 @@ import { siteUrl } from '@/lib/site';
 
 // All text comes from the content published at /admin (built from the résumé).
 export default async function Home() {
-  const { profile, projects, skills, career, achievements, prompts } = await getContent();
+  const { profile, projects, career, prompts } = await getContent();
 
   // Structured data so search engines know this page is about a person.
   const personJsonLd = {
@@ -30,19 +29,20 @@ export default async function Home() {
     <>
       <a
         href="#main"
-        className="sr-only z-[60] bg-lime px-4 py-2 font-mono text-sm font-bold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-[60] rounded-lg bg-a1 px-4 py-2 text-sm font-semibold text-on1 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
+      <Header profile={profile} />
       <Ticker words={profile.ticker} />
-      <Nav profile={profile} />
       <main id="main">
-        <Hero profile={profile} />
+        <div id="top">
+          <Hero profile={profile} current={career.at(-1)} />
+        </div>
         <AskAgent prompts={prompts} />
         <Shipped projects={projects} />
-        <PeriodicTable skills={skills} />
         <Route stops={career} openToWork={profile.openToWork} />
-        <FieldNotes achievements={achievements} />
+        <FieldNotes />
       </main>
       <Contact profile={profile} />
       <script

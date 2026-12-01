@@ -5,10 +5,8 @@ import { getContent } from '@/lib/content/store';
 
 // The 1200×630 preview shown on LinkedIn, WhatsApp, X, Slack…
 // Built from the published content, and rebuilt whenever you publish.
-// (To use a hand-designed image instead, delete this file and add
-// public/og.png + `images: ['/og.png']` to openGraph in layout.tsx.)
 
-export const alt = 'KHYATI.OS portfolio preview';
+export const alt = 'Khyati Verma portfolio preview';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -18,10 +16,18 @@ const [display, mono] = await Promise.all([
   readFile(join(fonts, 'JetBrainsMono-ExtraBold.ttf')),
 ]);
 
+const C = { bg: '#ecebe6', ink: '#1b1e2a', muted: '#5d6274', a1: '#3b4a8c', a4: '#dcdfee', on1: '#f6f5f1' };
+
 export default async function Image() {
   const { profile } = await getContent();
-  const [first, ...rest] = profile.name.toUpperCase().split(' ');
-  const last = rest.join(' ');
+  const words = profile.name.split(' ');
+  const last = words.length > 1 ? words.pop() : '';
+  const initials = profile.name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return new ImageResponse(
     (
@@ -33,65 +39,49 @@ export default async function Image() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '56px 64px',
-          backgroundColor: '#0A0A0A',
-          backgroundImage: 'radial-gradient(circle, #26262A 1.5px, transparent 1.5px)',
-          backgroundSize: '26px 26px',
-          color: '#F2F0EA',
+          backgroundColor: C.bg,
+          color: C.ink,
           fontFamily: 'Space Grotesk',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontFamily: 'JetBrains Mono',
-            fontSize: 24,
-            letterSpacing: 2,
-          }}
-        >
-          <div style={{ display: 'flex' }}>
-            KHYATI<span style={{ color: '#D4FF3A' }}>.OS</span>
-          </div>
-          <div style={{ display: 'flex', color: '#A8A8B0' }}>{profile.role.toUpperCase()}</div>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 0.82, letterSpacing: -8 }}>
-          <div style={{ display: 'flex', fontSize: 210 }}>
-            {first}
-            <span style={{ color: '#D4FF3A', marginLeft: -12 }}>_</span>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div
             style={{
               display: 'flex',
-              fontSize: 210,
-              // Fill matches the background, so only the stroke shows (outlined text).
-              color: '#0A0A0A',
-              WebkitTextStroke: '4px #F2F0EA',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 60,
+              height: 60,
+              borderRadius: 14,
+              backgroundColor: C.a1,
+              color: C.on1,
+              fontSize: 26,
             }}
           >
-            {last}
+            {initials}
           </div>
+          <div style={{ display: 'flex', fontFamily: 'JetBrains Mono', fontSize: 24, color: C.muted }}>khyati.os</div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', maxWidth: 700, fontSize: 30, lineHeight: 1.2, color: '#F2F0EA' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', fontSize: 120, letterSpacing: -5, lineHeight: 1 }}>
+            {words.join(' ')}
+            {last && <span style={{ color: C.a1, marginLeft: 28 }}>{last}</span>}
+          </div>
+          <div style={{ display: 'flex', fontSize: 40, marginTop: 18 }}>{profile.role}</div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', maxWidth: 760, fontSize: 28, lineHeight: 1.3, color: C.muted }}>
             {profile.tagline}
           </div>
-          <div
-            style={{
-              display: 'flex',
-              padding: '14px 22px',
-              backgroundColor: '#D4FF3A',
-              color: '#0A0A0A',
-              border: '3px solid #0A0A0A',
-              boxShadow: '8px 8px 0 #F2F0EA',
-              transform: 'rotate(-5deg)',
-              fontFamily: 'JetBrains Mono',
-              fontSize: 24,
-              letterSpacing: 1,
-            }}
-          >
-            {profile.openToWork ? 'OPEN TO WORK' : 'SHIPS TO PROD'}
+          <div style={{ display: 'flex', gap: 10 }}>
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: n === 3 ? C.a1 : C.a4, border: `4px solid ${C.a1}` }}
+              />
+            ))}
           </div>
         </div>
       </div>

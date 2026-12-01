@@ -1,10 +1,10 @@
-# KHYATI.OS — Portfolio (v2 Neo-brutalist)
+# khyati.os — Portfolio (v3 matte indigo)
 
-Personal portfolio of Khyati Verma, AI/ML Engineer. Built with Next.js 16, TypeScript and Tailwind CSS v4.
+Personal portfolio of Khyati Verma, Software Engineer · AI/ML. Built with Next.js 16, TypeScript and Tailwind CSS v4.
 
 > ⚠️ **Repo rule:** Do not create a GitHub repository on my behalf. I create repos myself on my personal GitHub account (**Khyati2542**), only when needed. Anyone helping should prepare code and instructions only.
 
-The site is one long scrolling page: ticker → nav → hero → "Interrogate my agent" terminal → Things I Shipped → Periodic Table of Me → The Route So Far → Field Notes → lime contact footer.
+The site is one long scrolling page in one matte indigo on warm paper (with an automatic dark version): header → ticker → hero with a live LLM-router diagram → "Interrogate my agent" terminal → Things I shipped → The route so far → Field notes → indigo contact band.
 
 ---
 
@@ -53,8 +53,7 @@ khyati-os/
 │   │   ├── sitemap.ts / robots.ts
 │   │   ├── admin/           ← private /admin page: upload résumé, review, publish
 │   │   └── api/resume/upload/ ← lets /admin upload the PDF to Vercel Blob
-│   ├── components/          ← one file per section (Hero, AskAgent, Shipped…)
-│   │   └── tiles/           ← the little visual inside each project tile
+│   ├── components/          ← one file per section (Hero, RouterLab, AskAgent, Shipped, Route…)
 │   ├── data/                ← starter content (shown until the first publish) + articles
 │   └── lib/
 │       ├── auth.ts          ← admin password login
@@ -73,7 +72,7 @@ The site's text comes from my résumé. I go to **`/admin`** on the live site (e
 
 I can also just edit text in `/admin` and publish without uploading anything.
 
-What comes from the résumé: name, role, tagline, intro, email, GitHub/LinkedIn, hero stats, ticker, stickers, projects, skills (periodic table), career line, achievements and the "Interrogate my agent" answers.
+What comes from the résumé: name, role, intro, "currently curious about", hero numbers, ticker, the "Interrogate my agent" answers, projects (and which small drawing each gets), the career route, email, GitHub/LinkedIn and the contact note.
 Still in code: the **articles** in `src/data/articles.ts` (they're not on a résumé) and the design.
 
 How it works: the published content is one JSON file in Vercel Blob (`content/site.json`), next to the uploaded PDF. The files in `src/data/` are only the starter content shown before the first publish.

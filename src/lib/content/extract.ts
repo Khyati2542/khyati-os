@@ -4,7 +4,7 @@
 
 import { GoogleGenAI } from '@google/genai';
 import { normalizeContent } from './normalize';
-import { SKILL_CATEGORIES, VISUAL_KEYS, type SiteContent } from './types';
+import { VISUAL_KEYS, type SiteContent } from './types';
 
 export const geminiConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 
@@ -21,14 +21,15 @@ const SCHEMA = obj(
   {
     name: str,
     role: str,
-    tagline: str,
     intro: str,
+    tagline: str,
+    curious: str,
+    contactNote: str,
     email: str,
     github: str,
     linkedin: str,
     stats: { type: 'array', items: obj({ value: str, label: str }) },
     ticker: strList,
-    stickers: strList,
     career: { type: 'array', items: obj({ when: str, title: str, org: str, note: str }) },
     projects: {
       type: 'array',
@@ -44,47 +45,42 @@ const SCHEMA = obj(
         ['title', 'kind', 'desc', 'tags', 'visual'],
       ),
     },
-    skills: {
-      type: 'array',
-      items: obj({ name: str, symbol: str, category: { type: 'string', enum: [...SKILL_CATEGORIES] } }),
-    },
-    achievements: strList,
     prompts: { type: 'array', items: obj({ cmd: str, question: str, answer: str }) },
   },
-  ['name', 'role', 'tagline', 'intro', 'email', 'stats', 'ticker', 'stickers', 'career', 'projects', 'skills', 'achievements', 'prompts'],
+  ['name', 'role', 'intro', 'tagline', 'curious', 'contactNote', 'email', 'stats', 'ticker', 'career', 'projects', 'prompts'],
 );
 
 const PROMPT = `You are filling in a personal portfolio website from the attached résumé.
 Use ONLY facts stated in the résumé. Never invent employers, dates, numbers, links or achievements.
 If something is missing, use an empty string or an empty list.
 
-The site has a bold, playful, neo-brutalist style. Write short, punchy copy in the first person.
+The site is calm, precise and a little playful, like a curious engineer's lab notebook.
+Write short, specific copy in the first person. No buzzwords, no exclamation marks.
 
 Fields:
-- name: full name. role: current job title, max 4 words.
-- tagline: one first-person sentence, max 110 characters, about what they build.
-- intro: 2–3 first-person sentences, max 320 characters, about what they do and care about.
+- name: full name.
+- role: current job title plus domain, max 5 words, e.g. "Software Engineer · AI/ML".
+- intro: 1–2 first-person sentences, max 230 characters, on what they build and what they care about.
+- tagline: one sentence, max 120 characters, describing them for search results (third person is fine).
+- curious: a short topic from the résumé they are exploring now, max 4 words (e.g. "bandit routing"), else "".
+- contactNote: 1–2 sentences, max 200 characters, on the kind of roles they are open to and that email is the best way to reach them.
 - email, github, linkedin: exactly as written in the résumé (full URLs if possible), else "".
 - stats: exactly 3 hero numbers taken from résumé facts (e.g. years of experience, projects, users, % improvements).
   value: max 4 characters (e.g. "3+", "40%", "07"); label: max 32 characters.
-- ticker: 6–10 short phrases (max 3 words each) for a scrolling banner: role keywords and key skills.
-- stickers: exactly 4 very short labels (max 26 characters), e.g. the role, a skill trio "Agents · RAG · MCP", a trait.
-- career: education and jobs, OLDEST FIRST, max 5 entries. when: year or range like "2023 – 24"; use "NOW" for the current role.
-  title: role or degree. org: company or university. note: one line, max 110 characters, on what they did.
-- projects: up to 7 notable projects or work highlights, most impressive first.
-  title: a catchy short sentence, max 50 characters (e.g. "The LLM Router that learns.").
-  kind: one word category in CAPS (e.g. PRODUCTION, PRIVACY, TOOLING, AUTOMATION, RESEARCH).
-  desc: one sentence, max 150 characters. tags: 2–4 short tech tags. href: project URL if given, else "".
-  visual: the decoration that fits best, or "none": router = LLM/model routing, pii = privacy/redaction,
-  gitsage = code/repo assistant, mcp = tool integrations/MCP/APIs, estimator = planning/estimation,
-  linkedin = social/content automation, observability = monitoring/tracing/metrics.
-- skills: 12–30 technical skills. symbol: 1–2 letters like a chemical element ("Py", "Ts"), unique.
-  category: lang = programming languages, ml = ML & data, llm = LLMs & agents, ops = deployment/cloud/tools.
-- achievements: up to 8 awards, certifications, hackathons, publications or talks, each max 60 characters,
-  each starting with one fitting emoji (🏆 award, 📜 certification, 🎤 talk, ⭐ metric, 📝 publication).
-- prompts: 4–5 terminal Q&As for an "interrogate my agent" widget, answered in the first person, each answer max 450 characters.
+- ticker: 6–10 short phrases (max 3 words each) for a scrolling banner. The first one is the role; the rest are key skills.
+- career: jobs, internships and education, OLDEST FIRST, max 5 entries.
+  when: "Mon YYYY – Mon YYYY" or "Mon YYYY – Present". title: role or degree.
+  org: company or university, then " · " and the city/country or work mode if given.
+  note: one line, max 90 characters, on what they did or achieved there.
+- projects: up to 6 notable projects or work highlights, most impressive first.
+  title: a catchy short sentence, max 45 characters (e.g. "The LLM router that learns.").
+  kind: a 1–2 word category in sentence case (e.g. Production, Privacy, Developer tools, Research).
+  desc: one sentence, max 140 characters. tags: 2–4 short tech tags. href: project URL if given, else "".
+  visual: the small drawing that fits best, or "none": router = LLM/model routing or model selection,
+  pii = privacy/redaction/security, gitsage = code or repository assistant, mcp = tool integrations, pipelines or APIs.
+- prompts: 4–5 terminal Q&As for an "interrogate my agent" widget, answered in the first person, each answer max 380 characters.
   Always include cmd "whoami" (who are you?), cmd "ls ./stack" (what's in your stack?), cmd "why --hire" (why should we hire you?),
-  and one "explain --<short-project-name>" about their best project. cmd max 24 characters, lowercase.`;
+  and one "explain --<short-project-name>" about their best project. cmd max 22 characters, lowercase.`;
 
 function explain(err: unknown, model: string): string {
   const msg = err instanceof Error ? err.message : String(err);
@@ -156,14 +152,14 @@ export async function extractFromResume(
     throw new Error(explain(err, model));
   }
 
-  const { career, projects, skills, achievements, prompts, ...profile } = raw;
+  const { career, projects, prompts, ...profile } = raw;
   const draft = {
     profile: {
       ...compact(profile),
       resume: resumeUrl,
       openToWork: current.profile.openToWork,
     },
-    ...compact({ career, projects, skills, achievements, prompts }),
+    ...compact({ career, projects, prompts }),
   };
   return normalizeContent(draft, current);
 }

@@ -1,27 +1,20 @@
 // Turns untrusted input (AI output, the admin form, the stored JSON) into a
-// valid SiteContent: trims lengths, drops unsafe links, and assigns colors and
-// tile sizes so the layout always looks right. Empty sections fall back to the
-// current content instead of breaking the page.
+// valid SiteContent: trims lengths and drops unsafe links. A field or list
+// that is missing falls back to the current content; one that is present but
+// empty is respected (e.g. you cleared your LinkedIn on purpose), except for
+// lists the layout needs (career, projects, prompts, ticker).
 
-import type { Tone } from '@/lib/tones';
 import {
-  SKILL_CATEGORIES,
   VISUAL_KEYS,
   type Profile,
   type Project,
   type Prompt,
   type SiteContent,
-  type Skill,
-  type SkillCategory,
   type Stop,
   type VisualKey,
 } from './types';
 
 type Rec = Record<string, unknown>;
-
-const STOP_TONES = ['lime', 'violet', 'orange', 'paper'] as const;
-const PROJECT_TONES: Tone[] = ['lime', 'violet', 'paper', 'orange', 'dark', 'lime', 'dark'];
-const PROJECT_SIZES = ['wide', 'normal', 'normal', 'wide', 'normal', 'normal', 'wide'] as const;
 
 const rec = (v: unknown): Rec => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : {});
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -56,13 +49,6 @@ function email(v: unknown): string {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : '';
 }
 
-function symbolFor(symbol: unknown, name: string): string {
-  let s = text(symbol, 2).replace(/[^A-Za-z0-9+#]/g, '');
-  if (!s) s = name.replace(/[^A-Za-z]/g, '').slice(0, 2);
-  if (!s) return '?';
-  return s[0].toUpperCase() + s.slice(1).toLowerCase();
-}
-
 function slug(s: string): string {
   return s
     .toLowerCase()
@@ -78,8 +64,9 @@ export function normalizeContent(input: unknown, fallback: SiteContent): SiteCon
   const p = rec(i.profile);
   const fp = fallback.profile;
 
-  // Links may be cleared on purpose, so only fall back when the key is missing.
-  const link = (key: 'github' | 'linkedin' | 'resume') => (key in p ? safeUrl(p[key]) : fp[key]);
+  // Optional fields may be cleared on purpose, so only fall back when the key is missing.
+  const has = (key: string) => key in p;
+  const link = (key: 'github' | 'linkedin' | 'resume') => (has(key) ? safeUrl(p[key]) : fp[key]);
 
   const stats = list(p.stats)
     .map(rec)
@@ -90,69 +77,54 @@ export function normalizeContent(input: unknown, fallback: SiteContent): SiteCon
   const profile: Profile = {
     name: text(p.name, 60) || fp.name,
     role: text(p.role, 60) || fp.role,
+    intro: text(p.intro, 400) || fp.intro,
     tagline: text(p.tagline, 180) || fp.tagline,
-    intro: text(p.intro, 700) || fp.intro,
+    curious: has('curious') ? text(p.curious, 60) : fp.curious,
+    contactNote: text(p.contactNote, 300) || fp.contactNote,
     email: email(p.email) || fp.email,
     github: link('github'),
     linkedin: link('linkedin'),
     resume: link('resume'),
     openToWork: typeof p.openToWork === 'boolean' ? p.openToWork : fp.openToWork,
-    stats: orFallback(stats, fp.stats),
+    stats: has('stats') ? stats : fp.stats,
     ticker: orFallback(strings(p.ticker, 40, 12), fp.ticker),
-    stickers: orFallback(
-      strings(p.stickers, 36, 4).map((t, n) => ({ text: t, tone: STOP_TONES[n % STOP_TONES.length] })),
-      fp.stickers,
-    ),
   };
 
+  // Accepts content published by the earlier version too ("label" on projects).
   const career: Stop[] = list(i.career)
     .map(rec)
     .filter((s) => !s.next)
-    .map((s) => ({ when: text(s.when, 20), title: text(s.title, 80), org: text(s.org, 80), note: text(s.note, 220) }))
+    .map((s) => ({ when: text(s.when, 28), title: text(s.title, 60), org: text(s.org, 70), note: text(s.note, 140) }))
     .filter((s) => s.title)
-    .slice(0, 6)
-    .map((s, n) => ({ ...s, tone: STOP_TONES[n % STOP_TONES.length] }));
+    .slice(0, 6);
 
   const usedIds = new Set<string>();
   const projects: Project[] = list(i.projects)
     .map(rec)
-    .map((s) => ({ s, title: text(s.title, 90) }))
+    .map((s) => ({ s, title: text(s.title, 80) }))
     .filter(({ title }) => title)
-    .slice(0, 9)
+    .slice(0, 8)
     .map(({ s, title }, n) => {
       let id = slug(title) || `project-${n + 1}`;
       while (usedIds.has(id)) id += `-${n + 1}`;
       usedIds.add(id);
       const visual = VISUAL_KEYS.find((k) => k === s.visual) as VisualKey | undefined;
       const href = safeUrl(s.href);
+      const kind = text(s.kind ?? String(s.label ?? '').replace(/^\d+\s*\/\s*/, ''), 24);
       return {
         id,
-        kind: text(s.kind, 24).toUpperCase() || 'PROJECT',
+        kind: kind ? kind[0].toUpperCase() + kind.slice(1) : 'Project',
         title,
-        desc: text(s.desc, 300),
-        tags: strings(s.tags, 24, 5),
-        tone: PROJECT_TONES[n % PROJECT_TONES.length],
-        size: PROJECT_SIZES[n % PROJECT_SIZES.length],
+        desc: text(s.desc, 240),
+        tags: strings(s.tags, 24, 4),
         ...(href && { href }),
         ...(visual && { visual }),
       };
     });
 
-  const skills: Skill[] = list(i.skills)
-    .map(rec)
-    .map((s) => ({ s, name: text(s.name, 24) }))
-    .filter(({ name }) => name)
-    .slice(0, 36)
-    .map(({ s, name }, n) => ({
-      number: n + 1,
-      symbol: symbolFor(s.symbol, name),
-      name,
-      category: (SKILL_CATEGORIES.find((c) => c === s.category) ?? 'ops') as SkillCategory,
-    }));
-
   const prompts: Prompt[] = list(i.prompts)
     .map(rec)
-    .map((s) => ({ cmd: text(s.cmd, 28), question: text(s.question, 140), answer: text(s.answer, 900) }))
+    .map((s) => ({ cmd: text(s.cmd, 24), question: text(s.question, 120), answer: text(s.answer, 600) }))
     .filter((s) => s.cmd && s.answer)
     .map((s) => ({ ...s, question: s.question || s.cmd }))
     .filter((s, n, all) => all.findIndex((o) => o.cmd === s.cmd) === n)
@@ -162,9 +134,7 @@ export function normalizeContent(input: unknown, fallback: SiteContent): SiteCon
     profile,
     career: orFallback(career, fallback.career),
     projects: orFallback(projects, fallback.projects),
-    skills: orFallback(skills, fallback.skills),
     prompts: orFallback(prompts, fallback.prompts),
-    achievements: Array.isArray(i.achievements) ? strings(i.achievements, 120, 10) : fallback.achievements,
     updatedAt: text(i.updatedAt, 40) || fallback.updatedAt,
   };
 }

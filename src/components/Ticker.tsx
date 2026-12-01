@@ -1,29 +1,20 @@
-export default function Ticker({ words }: { words: string[] }) {
-  // Each half holds the list twice so it's wider than any screen,
-  // then the two halves slide left by 50% for a seamless loop.
-  const items = [...words, ...words];
+// Slow indigo band under the header. The list is repeated so it is wider than
+// any screen, then the whole strip slides left by 50% for a seamless loop.
 
-  const half = (
-    <ul className="flex shrink-0 items-center">
-      {items.map((text, i) => (
-        <li key={i} className="flex items-center">
-          <span className="px-5">{text}</span>
-          <span className="text-[0.9em]">✦</span>
-        </li>
-      ))}
-    </ul>
-  );
+export default function Ticker({ words }: { words: string[] }) {
+  const items = [...words, ...words, ...words, ...words];
 
   return (
-    <div className="overflow-hidden border-b-2 border-ink bg-lime text-ink">
+    <div className="overflow-hidden border-b border-line bg-a1 text-[13px] text-on1">
       <p className="sr-only">{words.join(' · ')}</p>
-      <div
-        aria-hidden
-        className="flex w-max py-2 font-mono text-xs font-extrabold tracking-[0.18em] uppercase motion-safe:animate-marquee sm:text-sm"
-      >
-        {half}
-        {half}
-      </div>
+      <ul aria-hidden className="flex w-max py-[9px] motion-safe:animate-marquee">
+        {items.map((w, i) => (
+          <li key={i} className="flex items-center px-[22px] whitespace-nowrap">
+            {w}
+            <span className="ml-11 text-[9px] opacity-50">◆</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -5,15 +5,14 @@ import { getContent } from '@/lib/content/store';
 import { siteUrl } from '@/lib/site';
 import './globals.css';
 
-// Only the weights the design uses (see "Design tokens" in the plan).
 const display = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['500', '700'],
+  weight: ['500', '600', '700'],
   variable: '--font-space-grotesk',
 });
 const mono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '700', '800'],
+  weight: ['400', '600'],
   variable: '--font-jetbrains-mono',
 });
 const sans = Inter({
@@ -35,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: 'website',
       url: '/',
-      siteName: 'KHYATI.OS',
+      siteName: 'khyati.os',
       title,
       description: profile.tagline,
       // The share image comes from src/app/opengraph-image.tsx automatically.
@@ -49,14 +48,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0a',
-  colorScheme: 'dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ecebe6' },
+    { media: '(prefers-color-scheme: dark)', color: '#12141c' },
+  ],
+  colorScheme: 'light dark',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${display.variable} ${mono.variable} ${sans.variable} antialiased`}>
-      <body className="min-h-full font-sans">
+      <body className="min-h-full font-sans text-base leading-relaxed">
         {children}
         <Analytics />
       </body>

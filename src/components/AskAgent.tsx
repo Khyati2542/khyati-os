@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Prompt } from '@/lib/content/types';
-import SectionHeading from './SectionHeading';
+import { SectionHeading, wrap } from './ui';
 
 const CHARS_PER_TICK = 2;
-const TICK_MS = 20;
+const TICK_MS = 18;
 
 export default function AskAgent({ prompts }: { prompts: Prompt[] }) {
   const [q, setQ] = useState(0); // selected prompt
@@ -13,8 +13,8 @@ export default function AskAgent({ prompts }: { prompts: Prompt[] }) {
   const [started, setStarted] = useState(false);
   const terminalRef = useRef<HTMLDivElement>(null);
 
-  const full = prompts[q].answer;
-  const done = n >= full.length;
+  const current = prompts[Math.min(q, prompts.length - 1)];
+  const full = current?.answer ?? '';
 
   // Start typing the first answer once the terminal scrolls into view.
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function AskAgent({ prompts }: { prompts: Prompt[] }) {
     return () => io.disconnect();
   }, []);
 
-  // Type CHARS_PER_TICK characters every TICK_MS. Reduced motion → show it all at once.
+  // Type a few characters at a time. Reduced motion → show it all at once.
   useEffect(() => {
     if (!started || n >= full.length) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,6 +44,8 @@ export default function AskAgent({ prompts }: { prompts: Prompt[] }) {
     return () => clearTimeout(t);
   }, [started, n, full.length]);
 
+  if (!current) return null;
+
   const ask = (i: number) => {
     setQ(i);
     setN(0);
@@ -51,85 +53,59 @@ export default function AskAgent({ prompts }: { prompts: Prompt[] }) {
   };
 
   return (
-    <section id="agent" className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 lg:py-28">
-      <SectionHeading index="01" kicker="Ask" solid="Interrogate" outline="my agent" outlineClass="text-lime" />
+    <section id="agent" className={`${wrap} py-[clamp(56px,8vw,104px)]`}>
+      <SectionHeading
+        title="Interrogate my agent"
+        note="Pick a question. The answers are scripted for now; a version grounded in my résumé is on the roadmap."
+      />
 
-      <div ref={terminalRef} className="mt-12 border-2 border-paper bg-surface shadow-hard-lg">
-        {/* title bar */}
-        <div className="flex items-center gap-3 border-b-2 border-paper px-4 py-2.5">
-          <span aria-hidden className="flex gap-1.5">
-            <span className="size-3 border border-ink bg-lime" />
-            <span className="size-3 border border-ink bg-violet" />
-            <span className="size-3 border border-ink bg-orange" />
-          </span>
-          <p className="font-mono text-xs text-muted">khyati-agent — zsh</p>
-          <p className="ml-auto hidden font-mono text-[11px] text-muted sm:block">
-            model: khyati-1 · scripted (for now)
-          </p>
+      <div
+        ref={terminalRef}
+        className="grid overflow-hidden rounded-[18px] bg-term text-term-ink md:grid-cols-[minmax(220px,300px)_minmax(0,1fr)]"
+      >
+        <div className="flex flex-wrap gap-2 border-b border-term-line p-5 md:flex-col md:flex-nowrap md:border-r md:border-b-0">
+          <p className="mb-1 w-full font-mono text-xs text-term-muted">~/khyati $ pick a question</p>
+          {prompts.map((p, i) => {
+            const active = i === q;
+            return (
+              <button
+                key={p.cmd}
+                type="button"
+                onClick={() => ask(i)}
+                aria-pressed={active}
+                className={`cursor-pointer rounded-[9px] border px-3 py-2.5 text-left font-mono text-sm font-medium transition-colors focus-visible:outline-term-accent ${
+                  active
+                    ? 'border-term-accent bg-term-accent text-term'
+                    : 'border-term-line text-[#c9cde0] hover:border-term-accent'
+                }`}
+              >
+                &gt; {p.cmd}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="grid md:grid-cols-[minmax(240px,320px)_1fr]">
-          {/* questions */}
-          <div className="border-b-2 border-line p-4 md:border-r-2 md:border-b-0 md:p-6">
-            <p className="mb-3 font-mono text-[11px] font-bold tracking-[0.2em] text-muted uppercase">
-              Pick a question
-            </p>
-            <ul className="flex flex-col gap-2">
-              {prompts.map((p, i) => {
-                const active = i === q;
-                return (
-                  <li key={p.cmd}>
-                    <button
-                      type="button"
-                      onClick={() => ask(i)}
-                      aria-pressed={active}
-                      className={`w-full border-2 px-3 py-2.5 text-left font-mono text-sm font-bold transition-colors ${
-                        active
-                          ? 'border-lime bg-lime text-ink shadow-[4px_4px_0_var(--color-paper)]'
-                          : 'border-line-strong hover:border-lime hover:text-lime'
-                      }`}
-                    >
-                      <span className={active ? '' : 'text-lime'}>&gt;</span> {p.cmd}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+        <div className="min-h-[260px] p-6 font-mono text-sm leading-[1.7]">
+          <p className="mb-3 text-term-muted">
+            <b className="font-semibold text-term-accent">khyati@os</b>:~$ ask &quot;{current.question}&quot;
+          </p>
 
-          {/* answer */}
-          <div className="p-4 font-mono text-sm leading-relaxed md:p-6 md:text-[15px]">
-            <p className="text-muted">
-              <span className="text-lime">khyati@os</span>:<span className="text-violet">~</span>$ ask &quot;
-              {prompts[q].question}&quot;
-            </p>
-
-            {/* All answers are stacked invisibly in one grid cell so the box is
-                always as tall as the longest answer and never jumps. */}
-            <div className="mt-4 grid">
-              {prompts.map((p) => (
-                <p key={p.cmd} aria-hidden className="invisible col-start-1 row-start-1">
-                  {p.answer}▍
-                </p>
-              ))}
-              <p aria-hidden className="col-start-1 row-start-1 text-paper">
-                {full.slice(0, n)}
-                <span
-                  className={`ml-0.5 inline-block h-[1.1em] w-[0.6em] translate-y-[0.15em] bg-lime ${
-                    done ? 'motion-safe:animate-blink' : ''
-                  }`}
-                />
+          {/* All answers are stacked invisibly in one grid cell so the box is
+              always as tall as the longest answer and never jumps. */}
+          <div className="grid">
+            {prompts.map((p) => (
+              <p key={p.cmd} aria-hidden className="invisible col-start-1 row-start-1">
+                {p.answer}▍
               </p>
-            </div>
-            <p className="sr-only" aria-live="polite">
-              {full}
-            </p>
-
-            <p className="mt-6 border-t-2 border-dashed border-line pt-4 text-xs text-muted">
-              <span className="text-lime">tip:</span> free-form questions unlock when this agent gets a real brain
-              (RAG over my résumé + articles).
+            ))}
+            <p aria-hidden className="col-start-1 row-start-1">
+              {full.slice(0, n)}
+              <span className="ml-0.5 inline-block h-[1.05em] w-[0.6em] translate-y-[0.15em] bg-term-accent motion-safe:animate-blink" />
             </p>
           </div>
+          <p className="sr-only" aria-live="polite">
+            {full}
+          </p>
         </div>
       </div>
     </section>

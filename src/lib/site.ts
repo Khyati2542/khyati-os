@@ -6,9 +6,8 @@ export const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   : 'http://localhost:3000';
 
 export const navLinks = [
-  { href: '#agent', label: 'Agent' },
-  { href: '#shipped', label: 'Shipped' },
-  { href: '#stack', label: 'Stack' },
+  { href: '#agent', label: 'Ask' },
+  { href: '#work', label: 'Work' },
   { href: '#route', label: 'Route' },
   { href: '#notes', label: 'Notes' },
   { href: '#contact', label: 'Contact' },

@@ -1,118 +1,66 @@
-import type { Profile } from '@/lib/content/types';
-import { toneBlock } from '@/lib/tones';
+import type { Profile, Stop } from '@/lib/content/types';
+import RouterLab from './RouterLab';
+import { btn, btnFill, extProps, wrap } from './ui';
 
-// Where each sticker sits on large screens, its tilt and float offset.
-// On smaller screens the stickers wrap in a row under the name instead.
-const stickerSlots = [
-  { pos: 'lg:absolute lg:right-[3%] lg:top-[4%]', tilt: 'rotate-[5deg]', delay: '[animation-delay:0s]' },
-  { pos: 'lg:absolute lg:right-[17%] lg:top-[22%]', tilt: 'rotate-[-4deg]', delay: '[animation-delay:-1.2s]' },
-  { pos: 'lg:absolute lg:left-[2%] lg:-bottom-[2%]', tilt: 'rotate-[-3deg]', delay: '[animation-delay:-2.6s]' },
-  { pos: 'lg:absolute lg:right-[19%] lg:-bottom-[4%]', tilt: 'rotate-[3deg]', delay: '[animation-delay:-3.8s]' },
-];
+export default function Hero({ profile, current }: { profile: Profile; current?: Stop }) {
+  const words = profile.name.trim().split(/\s+/);
+  const last = words.length > 1 ? words.pop() : undefined;
+  const first = words.join(' ');
 
-function OpenToWorkBadge() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute top-[38%] right-[1%] hidden size-[clamp(120px,12vw,180px)] sm:block"
-    >
-      <div className="relative size-full rounded-full border-2 border-ink bg-violet text-ink shadow-hard">
-        <svg viewBox="0 0 200 200" className="size-full motion-safe:animate-spin-slow">
-          <defs>
-            <path id="badge-ring" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" />
-          </defs>
-          <text className="font-mono" fontSize="19" fontWeight="800" fill="currentColor">
-            <textPath href="#badge-ring" textLength="448" lengthAdjust="spacing">
-              OPEN TO WORK ✦ OPEN TO WORK ✦
-            </textPath>
-          </text>
-        </svg>
-        <span className="absolute inset-0 m-auto flex size-[38%] items-center justify-center rounded-full border-2 border-ink bg-lime font-display text-[clamp(20px,2vw,30px)] font-bold">
-          ↓
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export default function Hero({ profile }: { profile: Profile }) {
-  const [first, ...rest] = profile.name.split(' ');
-  const last = rest.join(' ');
+  // "Software Engineer at Ascentt · currently curious about bandit routing"
+  const org = current?.org.split(' · ')[0];
+  const status = [
+    current ? (org ? `${current.title} at ${org}` : current.title) : profile.openToWork ? 'Open to new roles' : '',
+    profile.curious && `currently curious about ${profile.curious}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <section id="top" className="mx-auto max-w-[1400px] px-4 pt-8 pb-20 sm:px-8 lg:pt-14 lg:pb-28">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold tracking-[0.2em] text-muted uppercase sm:text-xs">
-        <p>{'//'} {profile.role} — portfolio v2.0</p>
-        <p className="flex items-center gap-2">
-          <span aria-hidden className="size-2 bg-lime motion-safe:animate-blink" />
-          System online
-        </p>
-      </div>
-
-      <div className="relative mt-6 lg:mt-8 lg:pb-10">
-        <h1 className="font-display text-[clamp(70px,24vw,260px)] leading-[0.8] font-bold tracking-[-0.045em] uppercase">
-          <span className="block">
-            {first}
-            <span aria-hidden className="text-lime motion-safe:animate-blink">
-              _
-            </span>
+    <div className={`${wrap} grid items-center gap-12 py-[clamp(40px,6vw,80px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]`}>
+      <div>
+        {status && (
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card py-[5px] pr-3.5 pl-2.5 text-[13px] text-muted">
+            <i aria-hidden className="size-2 rounded-full bg-a1 shadow-[0_0_0_4px_var(--a4)]" />
+            {status}
           </span>
-          <span className="text-outline block text-paper">{last}</span>
+        )}
+
+        <h1 className="mt-[22px] mb-3 font-display text-[clamp(48px,7vw,88px)] leading-none font-bold tracking-[-0.04em]">
+          {first} {last && <span className="text-a1">{last}</span>}
         </h1>
+        <p className="mb-[18px] font-display text-[clamp(18px,2vw,22px)] leading-snug font-medium">{profile.role}</p>
+        <p className="mb-[26px] max-w-[52ch] text-[17px] text-muted">{profile.intro}</p>
 
-        {profile.openToWork && <OpenToWorkBadge />}
-
-        <ul className="mt-8 flex flex-wrap gap-3 lg:contents">
-          {profile.stickers.map((s, i) => {
-            const slot = stickerSlots[i % stickerSlots.length];
-            return (
-              <li key={i}className={`motion-safe:animate-float ${slot.delay} ${slot.pos}`}>
-                <span
-                  className={`inline-block border-2 border-ink px-3 py-2 font-mono text-[11px] font-extrabold tracking-wider whitespace-nowrap uppercase shadow-hard sm:text-xs ${toneBlock[s.tone]} ${slot.tilt}`}
-                >
-                  {s.text}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-        <div>
-          <p className="max-w-3xl font-display text-[clamp(26px,3.2vw,44px)] leading-[1.08] font-medium tracking-tight">
-            {profile.tagline}
-          </p>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{profile.intro}</p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <a
-              href="#shipped"
-              className="border-2 border-ink bg-paper px-5 py-3 font-mono text-sm font-extrabold tracking-wider text-ink uppercase shadow-[6px_6px_0_var(--color-lime)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_var(--color-lime)]"
-            >
-              See what I shipped ↓
+        <div className="flex flex-wrap gap-2.5">
+          <a href="#contact" className={btnFill}>
+            Get in touch
+          </a>
+          <a href="#work" className={btn}>
+            See my work
+          </a>
+          {profile.github && (
+            <a href={profile.github} {...extProps(profile.github)} className={btn}>
+              GitHub ↗
             </a>
-            <a
-              href="#agent"
-              className="border-2 border-paper px-5 py-3 font-mono text-sm font-extrabold tracking-wider uppercase transition-colors hover:border-lime hover:text-lime"
-            >
-              Ask my agent &gt;_
-            </a>
-          </div>
+          )}
         </div>
 
-        <dl className="grid grid-cols-3 gap-3">
-          {profile.stats.map((s, i) => (
-            <div key={i}className="flex flex-col-reverse justify-end border-2 border-line-strong bg-surface p-4">
-              <dt className="mt-3 font-mono text-[10px] leading-snug font-bold tracking-wider text-muted uppercase sm:text-[11px]">
-                {s.label}
-              </dt>
-              <dd className="font-display text-[clamp(40px,5vw,72px)] leading-none font-bold tracking-tight text-lime">
-                {s.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {profile.stats.length > 0 && (
+          <dl className="mt-8 grid max-w-[520px] grid-cols-3 gap-2.5">
+            {profile.stats.map((s, i) => (
+              <div key={i} className="flex flex-col-reverse justify-end border-t-2 border-a1 pt-2.5">
+                <dt className="mt-1.5 text-[13px] leading-snug text-muted">{s.label}</dt>
+                <dd className="font-display text-[clamp(24px,3vw,30px)] leading-none font-bold tracking-[-0.02em]">
+                  {s.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
-    </section>
+
+      <RouterLab />
+    </div>
   );
 }

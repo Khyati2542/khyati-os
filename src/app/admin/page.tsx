@@ -9,7 +9,7 @@ import LoginForm from './LoginForm';
 
 // Private page: never indexed, and everything on it needs the admin password.
 export const metadata: Metadata = {
-  title: 'Admin · KHYATI.OS',
+  title: 'Admin · khyati.os',
   robots: { index: false, follow: false },
 };
 
@@ -19,10 +19,13 @@ export const maxDuration = 60;
 export default function AdminPage() {
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-4 py-10 sm:px-8">
-      <p className="font-mono text-lg font-extrabold tracking-tight">
-        KHYATI<span className="text-lime">.OS</span> <span className="text-muted">/ admin</span>
+      <p className="flex items-center gap-2.5 font-semibold">
+        <span className="grid size-[34px] place-items-center rounded-[9px] bg-a1 font-display text-[15px] font-bold text-on1">
+          KV
+        </span>
+        <span className="text-muted">khyati.os / admin</span>
       </p>
-      <Suspense fallback={<p className="mt-10 font-mono text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="mt-10 text-sm text-muted">Loading…</p>}>
         <Gate />
       </Suspense>
     </main>
@@ -52,5 +55,5 @@ async function Gate() {
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <p className="mt-10 border-2 border-orange p-5 font-mono text-sm leading-relaxed">{children}</p>;
+  return <p className="mt-10 rounded-xl border border-a2 bg-a4 p-5 text-sm leading-relaxed">{children}</p>;
 }
