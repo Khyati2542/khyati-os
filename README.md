@@ -88,7 +88,7 @@ How it works: the published content is one JSON file in Vercel Blob (`content/si
    | --- | --- |
    | `ADMIN_PASSWORD` | a long password only I know (at least 8 characters; 16+ recommended) |
    | `GEMINI_API_KEY` | the key from step 2 |
-   | `GEMINI_MODEL` | *(optional)* defaults to `gemini-flash-latest` |
+   | `GEMINI_MODEL` | *(optional — leave it out)* without it, the newest stable Flash model my key can use is picked automatically |
 
 4. **Redeploy:** **Deployments** → latest → **⋯ → Redeploy**, so the new settings are picked up.
 

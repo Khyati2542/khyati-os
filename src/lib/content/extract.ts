@@ -1,6 +1,6 @@
 // Reads a résumé PDF with Google Gemini and turns it into site content.
 // Needs GEMINI_API_KEY (free key from https://aistudio.google.com/apikey).
-// GEMINI_MODEL is optional; the default alias always points at the newest Flash model.
+// GEMINI_MODEL is optional; without it the newest stable Flash model is picked automatically.
 
 import { GoogleGenAI } from '@google/genai';
 import { normalizeContent } from './normalize';
@@ -86,12 +86,37 @@ Fields:
   Always include cmd "whoami" (who are you?), cmd "ls ./stack" (what's in your stack?), cmd "why --hire" (why should we hire you?),
   and one "explain --<short-project-name>" about their best project. cmd max 24 characters, lowercase.`;
 
-function explain(err: unknown): string {
+function explain(err: unknown, model: string): string {
   const msg = err instanceof Error ? err.message : String(err);
   if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) return 'Gemini’s free limit is used up for now. Wait a minute and try again.';
   if (/API key|API_KEY|401|403|PERMISSION_DENIED/i.test(msg)) return 'Gemini rejected the API key. Check GEMINI_API_KEY in Vercel.';
-  if (/404|not found/i.test(msg)) return 'That Gemini model was not found. Set GEMINI_MODEL in Vercel (e.g. gemini-flash-latest).';
-  return `Gemini could not read the résumé: ${msg.slice(0, 200)}`;
+  return `Gemini (${model}) could not read the résumé: ${msg.slice(0, 300)}`;
+}
+
+let pickedModel: string | undefined;
+
+/**
+ * GEMINI_MODEL if set; otherwise asks Google which models this key can use and
+ * picks the newest stable "Flash" model (fast, and on the free tier).
+ */
+async function chooseModel(ai: GoogleGenAI): Promise<string> {
+  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL;
+  if (pickedModel) return pickedModel;
+
+  const names: string[] = [];
+  for await (const m of await ai.models.list({ config: { pageSize: 200 } })) {
+    if (m.name && m.supportedActions?.includes('generateContent')) names.push(m.name.replace(/^models\//, ''));
+  }
+  const version = (n: string) => Number(n.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0);
+  const flash = names
+    .filter((n) => /^gemini-[\d.]+-flash/.test(n) && !/lite|image|tts|audio|live|embed|thinking/.test(n))
+    .sort((a, b) => {
+      const stable = Number(/preview|exp/.test(a)) - Number(/preview|exp/.test(b)); // stable first
+      return stable || version(b) - version(a) || a.length - b.length;
+    });
+  pickedModel = flash[0] ?? names.find((n) => n.includes('flash')) ?? names[0];
+  if (!pickedModel) throw new Error('This Gemini key has no models available.');
+  return pickedModel;
 }
 
 /** Drops empty strings/lists so that missing résumé facts keep the current content. */
@@ -109,9 +134,11 @@ export async function extractFromResume(
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
   let raw: Record<string, unknown>;
+  let model = process.env.GEMINI_MODEL || 'auto';
   try {
+    model = await chooseModel(ai);
     const res = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+      model,
       contents: [
         {
           role: 'user',
@@ -125,7 +152,8 @@ export async function extractFromResume(
     });
     raw = JSON.parse(res.text ?? '');
   } catch (err) {
-    throw new Error(explain(err));
+    pickedModel = undefined; // re-pick next time
+    throw new Error(explain(err, model));
   }
 
   const { career, projects, skills, achievements, prompts, ...profile } = raw;
