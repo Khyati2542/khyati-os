@@ -1,11 +1,11 @@
-import { profile } from '@/data/profile';
+import type { Profile } from '@/lib/content/types';
 import { navLinks } from '@/lib/site';
 import MobileMenu from './MobileMenu';
 
 const pill =
   'rounded-full border-2 border-line-strong px-3 py-1.5 font-mono text-[11px] font-bold tracking-wider uppercase transition-colors hover:border-lime hover:text-lime';
 
-export default function Nav() {
+export default function Nav({ profile }: { profile: Profile }) {
   return (
     <header className="sticky top-0 z-50 border-b-2 border-line bg-ink/90 backdrop-blur-md">
       <nav

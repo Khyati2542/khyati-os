@@ -1,14 +1,7 @@
-// "Periodic Table of Me". DRAFT: check this list against your résumé.
-// Symbols should be 1–2 letters, first one capitalised, like real elements.
+// "Periodic Table of Me". The category legend lives here; the starter skills
+// are shown until you publish your résumé from /admin.
 
-export type SkillCategory = 'lang' | 'ml' | 'llm' | 'ops';
-
-export type Skill = {
-  number: number;
-  symbol: string;
-  name: string;
-  category: SkillCategory;
-};
+import type { Skill, SkillCategory } from '@/lib/content/types';
 
 export const categories: Record<SkillCategory, { label: string; tone: 'lime' | 'violet' | 'orange' | 'paper' }> = {
   lang: { label: 'Languages', tone: 'lime' },

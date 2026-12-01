@@ -1,14 +1,9 @@
-// "Interrogate my agent" terminal: questions on the left, typed answers on the right.
-// DRAFT: rewrite these in your own voice (or paste the v2 terminal text).
+// Starter "Interrogate my agent" questions and answers, shown until you publish
+// your résumé from /admin (which writes new ones from your résumé).
 
+import type { Prompt } from '@/lib/content/types';
 import { projects } from './projects';
 import { skills } from './skills';
-
-export type Prompt = {
-  cmd: string; // short label on the button
-  question: string; // what the terminal shows as the asked question
-  answer: string;
-};
 
 const topStack = skills
   .slice(0, 16)

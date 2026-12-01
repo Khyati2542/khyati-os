@@ -1,4 +1,6 @@
-import { career } from '@/data/career';
+import type { CSSProperties } from 'react';
+import { nextStop } from '@/data/career';
+import type { Stop } from '@/lib/content/types';
 import { toneBg } from '@/lib/tones';
 import SectionHeading from './SectionHeading';
 
@@ -17,17 +19,22 @@ const solid = 'bg-paper';
 const dashed =
   'bg-[repeating-linear-gradient(to_bottom,var(--color-paper)_0_10px,transparent_10px_18px)] md:bg-[repeating-linear-gradient(to_right,var(--color-paper)_0_10px,transparent_10px_18px)]';
 
-export default function Route() {
+export default function Route({ stops, openToWork }: { stops: Stop[]; openToWork: boolean }) {
+  const career = openToWork ? [...stops, nextStop] : stops;
+
   return (
     <section id="route" className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 lg:py-28">
       <SectionHeading index="04" kicker="Career" solid="The" outline="Route" after="so far" />
 
-      <ol className="mt-16 grid gap-10 md:grid-cols-5 md:gap-0">
+      <ol
+        style={{ '--stops': career.length } as CSSProperties}
+        className="mt-16 grid gap-10 md:grid-cols-[repeat(var(--stops),minmax(0,1fr))] md:gap-0"
+      >
         {career.map((s, i) => {
           const isLast = i === career.length - 1;
           const leadsToNext = career[i + 1]?.next;
           return (
-            <li key={`${s.when}-${s.title}`} className="relative pl-14 md:pr-6 md:pl-0">
+            <li key={i}className="relative pl-14 md:pr-6 md:pl-0">
               {!isLast && <span aria-hidden className={`${track} ${leadsToNext ? dashed : solid}`} />}
 
               <span

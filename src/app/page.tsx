@@ -7,22 +7,25 @@ import PeriodicTable from '@/components/PeriodicTable';
 import Route from '@/components/Route';
 import Shipped from '@/components/Shipped';
 import Ticker from '@/components/Ticker';
-import { profile } from '@/data/profile';
+import { getContent } from '@/lib/content/store';
 import { siteUrl } from '@/lib/site';
 
-// Structured data so search engines know this page is about a person.
-const personJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.name,
-  jobTitle: profile.role,
-  description: profile.tagline,
-  url: siteUrl,
-  email: `mailto:${profile.email}`,
-  sameAs: [profile.github, profile.linkedin].filter(Boolean),
-};
+// All text comes from the content published at /admin (built from the résumé).
+export default async function Home() {
+  const { profile, projects, skills, career, achievements, prompts } = await getContent();
 
-export default function Home() {
+  // Structured data so search engines know this page is about a person.
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: profile.role,
+    description: profile.tagline,
+    url: siteUrl,
+    email: `mailto:${profile.email}`,
+    sameAs: [profile.github, profile.linkedin].filter(Boolean),
+  };
+
   return (
     <>
       <a
@@ -31,17 +34,17 @@ export default function Home() {
       >
         Skip to content
       </a>
-      <Ticker />
-      <Nav />
+      <Ticker words={profile.ticker} />
+      <Nav profile={profile} />
       <main id="main">
-        <Hero />
-        <AskAgent />
-        <Shipped />
-        <PeriodicTable />
-        <Route />
-        <FieldNotes />
+        <Hero profile={profile} />
+        <AskAgent prompts={prompts} />
+        <Shipped projects={projects} />
+        <PeriodicTable skills={skills} />
+        <Route stops={career} openToWork={profile.openToWork} />
+        <FieldNotes achievements={achievements} />
       </main>
-      <Contact />
+      <Contact profile={profile} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c') }}

@@ -1,4 +1,4 @@
-import { profile } from '@/data/profile';
+import type { Profile } from '@/lib/content/types';
 import { toneBlock } from '@/lib/tones';
 
 // Where each sticker sits on large screens, its tilt and float offset.
@@ -35,8 +35,9 @@ function OpenToWorkBadge() {
   );
 }
 
-export default function Hero() {
-  const [first, last] = profile.name.split(' ');
+export default function Hero({ profile }: { profile: Profile }) {
+  const [first, ...rest] = profile.name.split(' ');
+  const last = rest.join(' ');
 
   return (
     <section id="top" className="mx-auto max-w-[1400px] px-4 pt-8 pb-20 sm:px-8 lg:pt-14 lg:pb-28">
@@ -65,7 +66,7 @@ export default function Hero() {
           {profile.stickers.map((s, i) => {
             const slot = stickerSlots[i % stickerSlots.length];
             return (
-              <li key={s.text} className={`motion-safe:animate-float ${slot.delay} ${slot.pos}`}>
+              <li key={i}className={`motion-safe:animate-float ${slot.delay} ${slot.pos}`}>
                 <span
                   className={`inline-block border-2 border-ink px-3 py-2 font-mono text-[11px] font-extrabold tracking-wider whitespace-nowrap uppercase shadow-hard sm:text-xs ${toneBlock[s.tone]} ${slot.tilt}`}
                 >
@@ -100,8 +101,8 @@ export default function Hero() {
         </div>
 
         <dl className="grid grid-cols-3 gap-3">
-          {profile.stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse justify-end border-2 border-line-strong bg-surface p-4">
+          {profile.stats.map((s, i) => (
+            <div key={i}className="flex flex-col-reverse justify-end border-2 border-line-strong bg-surface p-4">
               <dt className="mt-3 font-mono text-[10px] leading-snug font-bold tracking-wider text-muted uppercase sm:text-[11px]">
                 {s.label}
               </dt>

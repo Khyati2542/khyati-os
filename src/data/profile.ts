@@ -1,14 +1,14 @@
-// Everything about you that appears in the ticker, nav, hero and footer.
-// Lines marked TODO need your real details before launch.
+// Starter profile (ticker, nav, hero, footer), shown until you publish your
+// résumé from /admin. After that, everything here comes from the published content.
 
-import type { Tone } from '@/lib/tones';
+import type { Profile } from '@/lib/content/types';
 import { projects } from './projects';
 import { skills } from './skills';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export const profile = {
-  name: 'Khyati Verma', // shown as KHYATI_ / VERMA in the hero
+export const profile: Profile = {
+  name: 'Khyati Verma',
   role: 'AI/ML Engineer',
   tagline: 'I build AI agents that think, route & act — then automate whatever’s left.',
   intro:
@@ -16,35 +16,23 @@ export const profile = {
 
   email: 'khyativerma942@gmail.com',
   github: 'https://github.com/Khyati2542',
-  linkedin: '', // TODO: e.g. 'https://www.linkedin.com/in/your-handle' (hidden while empty)
-  resume: '/resume.pdf', // TODO: drop your CV at public/resume.pdf
+  linkedin: '',
+  resume: '', // filled in when you upload your résumé at /admin
 
   openToWork: true,
 
-  // Hero stats. TODO: swap for your own numbers (years of experience, users served…)
   stats: [
     { value: pad(projects.length), label: 'Projects shipped' },
     { value: '04', label: 'Bandit strategies in one router' },
     { value: pad(skills.length), label: 'Elements in my stack' },
   ],
 
-  // Scrolling lime band at the very top
-  ticker: [
-    'Open to AI/ML roles',
-    'LLM routing',
-    'Agents',
-    'RAG',
-    'MCP',
-    'PII redaction',
-    'Automation',
-    'Observability',
-  ],
+  ticker: ['Open to AI/ML roles', 'LLM routing', 'Agents', 'RAG', 'MCP', 'PII redaction', 'Automation', 'Observability'],
 
-  // Floating stickers around the name (desktop) / wrapped row (mobile)
   stickers: [
     { text: 'AI/ML Engineer', tone: 'lime' },
     { text: 'Agents · RAG · MCP', tone: 'violet' },
     { text: 'Ships to prod', tone: 'orange' },
     { text: '★ Automates the boring stuff', tone: 'paper' },
-  ] satisfies { text: string; tone: Tone }[],
+  ],
 };

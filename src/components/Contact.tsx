@@ -1,9 +1,9 @@
-import { profile } from '@/data/profile';
+import type { Profile } from '@/lib/content/types';
 
 const social =
   'rounded-full border-2 border-ink px-5 py-3 font-mono text-sm font-extrabold tracking-wider uppercase transition-colors hover:bg-ink hover:text-lime';
 
-export default function Contact() {
+export default function Contact({ profile }: { profile: Profile }) {
   const links = [
     { label: 'GitHub', href: profile.github },
     { label: 'LinkedIn', href: profile.linkedin },

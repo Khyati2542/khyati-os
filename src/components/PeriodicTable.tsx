@@ -1,8 +1,9 @@
-import { categories, skills } from '@/data/skills';
+import { categories } from '@/data/skills';
+import type { Skill } from '@/lib/content/types';
 import { toneBg, toneBlock } from '@/lib/tones';
 import SectionHeading from './SectionHeading';
 
-export default function PeriodicTable() {
+export default function PeriodicTable({ skills }: { skills: Skill[] }) {
   return (
     <section id="stack" className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 lg:py-28">
       <SectionHeading index="03" kicker="Stack" solid="Periodic table" outline="of me" outlineClass="text-violet" />
@@ -10,7 +11,7 @@ export default function PeriodicTable() {
       <ul className="mt-14 grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(118px,1fr))] xl:grid-cols-12">
         {skills.map((s) => (
           <li
-            key={s.symbol}
+            key={s.number}
             className={`flex aspect-square flex-col justify-between border-2 border-ink p-2.5 transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-hard motion-reduce:transition-none ${
               toneBlock[categories[s.category].tone]
             }`}

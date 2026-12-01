@@ -42,7 +42,6 @@ Open http://localhost:3000. Changes show up instantly when you save a file.
 khyati-os/
 ├── assets/fonts/            ← font files used to draw the LinkedIn preview image
 ├── public/
-│   ├── resume.pdf           ← my CV (add it — linked from nav + footer)
 │   └── projects/            ← screenshots / demo GIFs (optional)
 ├── src/
 │   ├── app/
@@ -52,46 +51,48 @@ khyati-os/
 │   │   ├── opengraph-image.tsx ← generates the 1200×630 LinkedIn/WhatsApp preview
 │   │   ├── icon.svg         ← favicon
 │   │   ├── sitemap.ts / robots.ts
+│   │   ├── admin/           ← private /admin page: upload résumé, review, publish
+│   │   └── api/resume/upload/ ← lets /admin upload the PDF to Vercel Blob
 │   ├── components/          ← one file per section (Hero, AskAgent, Shipped…)
 │   │   └── tiles/           ← the little visual inside each project tile
-│   ├── data/                ← ALL text content lives here
-│   └── lib/                 ← site URL, nav links, color "tones"
+│   ├── data/                ← starter content (shown until the first publish) + articles
+│   └── lib/
+│       ├── auth.ts          ← admin password login
+│       └── content/         ← content types, Blob storage, Gemini résumé reader
 ```
 
 > **Tailwind v4 note:** there is no `tailwind.config.ts`. Colors, shadows and animations live in the `@theme` block at the top of `src/app/globals.css`. Change a hex value there and it updates everywhere.
 
-## 4. Edit my content
+## 4. Update my content (from my résumé, no code)
 
-You never need to touch the layout to update the site. Just edit the files in `src/data/`:
+The site's text comes from my résumé. I go to **`/admin`** on the live site (e.g. `https://khyati-verma.vercel.app/admin`), log in with my admin password, and:
 
-| File | What to change |
-| --- | --- |
-| `profile.ts` | Name, tagline, intro, email, links, hero stats, ticker words, stickers |
-| `projects.ts` | Project tiles (add `href` to link a tile to GitHub / a case study) |
-| `skills.ts` | Periodic table elements + category colors |
-| `career.ts` | Career metro stops (last one stays the dashed "Next stop") |
-| `prompts.ts` | "Interrogate my agent" questions and answers |
-| `articles.ts` | My articles (title, platform, date, link) + achievement pills |
+1. **Upload** my résumé PDF. Google Gemini reads it and fills in every section.
+2. **Review** what it wrote: fix, reorder, add or remove anything. Nothing is live yet.
+3. Click **Publish**. The live site updates within seconds, and the "CV" buttons link to the new PDF. No code change, no redeploy.
 
-Handy rules built into the components:
+I can also just edit text in `/admin` and publish without uploading anything.
 
-- `linkedin: ''` (empty) hides the LinkedIn button until you fill it in.
-- An article without a `url` shows a "Drafting… / Soon" card instead of a link.
-- A project whose `id` has no visual in `src/components/tiles/index.ts` just shows text — adding a project never breaks the grid.
-- "Projects shipped" and "Elements in my stack" count themselves from `projects.ts` and `skills.ts`.
+What comes from the résumé: name, role, tagline, intro, email, GitHub/LinkedIn, hero stats, ticker, stickers, projects, skills (periodic table), career line, achievements and the "Interrogate my agent" answers.
+Still in code: the **articles** in `src/data/articles.ts` (they're not on a résumé) and the design.
 
-To swap my résumé, replace `public/resume.pdf` with the new file (keep the same name).
+How it works: the published content is one JSON file in Vercel Blob (`content/site.json`), next to the uploaded PDF. The files in `src/data/` are only the starter content shown before the first publish.
 
-### Before launch — fill in the TODOs
+### One-time setup on Vercel
 
-Search the project for `TODO` (VS Code: **Ctrl+Shift+F**). The main ones:
+1. **Storage:** Vercel project → **Storage** → **Create** → **Blob** → choose **Public** access → connect it to this project (all environments). This adds `BLOB_READ_WRITE_TOKEN` automatically.
+2. **Gemini key (free):** go to https://aistudio.google.com/apikey → **Create API key** → copy it.
+3. **Environment variables:** Vercel project → **Settings → Environment Variables** → add:
 
-- [ ] `public/resume.pdf` — add the file (the CV links 404 until it exists)
-- [ ] `profile.ts` → `linkedin` URL, and hero stats if I want different numbers
-- [ ] `career.ts` → stops 1–4 (years, roles, companies)
-- [ ] `articles.ts` → real articles + links, real achievements
-- [ ] `projects.ts` → check every description, add GitHub links (GitSage, LinkedIn automation)
-- [ ] `skills.ts` and `prompts.ts` → check they match my résumé and sound like me
+   | Name | Value |
+   | --- | --- |
+   | `ADMIN_PASSWORD` | a long password only I know (at least 8 characters; 16+ recommended) |
+   | `GEMINI_API_KEY` | the key from step 2 |
+   | `GEMINI_MODEL` | *(optional)* defaults to `gemini-flash-latest` |
+
+4. **Redeploy:** **Deployments** → latest → **⋯ → Redeploy**, so the new settings are picked up.
+
+> `/admin` is hidden from search engines and every action on it checks the password session. Changing `ADMIN_PASSWORD` (then redeploying) logs out every session.
 
 ## 5. Test before uploading
 

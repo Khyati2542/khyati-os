@@ -1,87 +1,77 @@
-// Bento tiles in "Things I Shipped".
-// DRAFT: the router copy comes from the plan; the other descriptions are
-// first drafts. Correct them from your résumé and add `href` links.
-//
-// To add a project: append an object. A tile with a matching `id` in
-// src/components/tiles/index.ts gets a custom visual; others show text only.
+// Starter project tiles for "Things I Shipped", shown until you publish your
+// résumé from /admin. After that, the tiles come from the published content.
 
-import type { Tone } from '@/lib/tones';
-
-export type Project = {
-  id: string;
-  label: string; // "01 / PRODUCTION"
-  title: string; // "The LLM Router that learns."
-  desc: string;
-  tags: string[];
-  tone: Tone;
-  size: 'wide' | 'normal';
-  href?: string; // case study or GitHub link
-};
+import type { Project } from '@/lib/content/types';
 
 export const projects: Project[] = [
   {
     id: 'router',
-    label: '01 / PRODUCTION',
+    kind: 'PRODUCTION',
     title: 'The LLM Router that learns.',
     desc: 'ε-greedy, Thompson Sampling, UCB & round-robin pick the best model per task and tenant.',
     tags: ['RL', 'Bandits', 'LLMs'],
     tone: 'lime',
     size: 'wide',
+    visual: 'router',
   },
   {
     id: 'pii',
-    label: '02 / PRIVACY',
+    kind: 'PRIVACY',
     title: 'PII never leaves the building.',
     desc: 'A redaction layer that finds names, emails, phone numbers and IDs and masks them before a prompt reaches any model.',
     tags: ['NER', 'Guardrails'],
     tone: 'violet',
     size: 'normal',
+    visual: 'pii',
   },
   {
     id: 'gitsage',
-    label: '03 / DEV TOOLS',
+    kind: 'DEV TOOLS',
     title: 'GitSage reads the repo so you don’t have to.',
     desc: 'An agent that walks a codebase and answers questions about it in plain English.',
     tags: ['Agents', 'RAG', 'Git'],
     tone: 'paper',
     size: 'normal',
-    // href: 'https://github.com/Khyati2542/gitsage', // TODO
+    visual: 'gitsage',
   },
   {
     id: 'mcp',
-    label: '04 / TOOLING',
+    kind: 'TOOLING',
     title: 'MCP pipes from agent to everything.',
     desc: 'Model Context Protocol servers that give agents safe, typed access to databases, files and internal APIs.',
     tags: ['MCP', 'Tool use'],
     tone: 'orange',
     size: 'wide',
+    visual: 'mcp',
   },
   {
     id: 'estimator',
-    label: '05 / PLANNING',
+    kind: 'PLANNING',
     title: 'Brief in, estimate out.',
     desc: 'Turns a project brief into a task breakdown and an effort estimate you can argue with.',
     tags: ['LLMs', 'Structured output'],
     tone: 'dark',
     size: 'normal',
+    visual: 'estimator',
   },
   {
     id: 'linkedin',
-    label: '06 / AUTOMATION',
+    kind: 'AUTOMATION',
     title: 'LinkedIn on autopilot.',
     desc: 'From idea to draft to scheduled post, with a human approval step in the loop.',
     tags: ['Automation', 'Agents'],
     tone: 'lime',
     size: 'normal',
-    // href: 'https://github.com/Khyati2542/…', // TODO
+    visual: 'linkedin',
   },
   {
     id: 'observability',
-    label: '07 / OPS',
+    kind: 'OPS',
     title: 'Every token, traced.',
     desc: 'Observability for LLM apps: latency, cost and quality per request, so regressions show up before users notice.',
     tags: ['Tracing', 'Metrics'],
     tone: 'dark',
     size: 'wide',
+    visual: 'observability',
   },
 ];

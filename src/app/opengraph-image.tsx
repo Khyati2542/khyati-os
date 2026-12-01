@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { profile } from '@/data/profile';
+import { getContent } from '@/lib/content/store';
 
 // The 1200×630 preview shown on LinkedIn, WhatsApp, X, Slack…
-// Generated at build time, so it always matches profile.ts.
+// Built from the published content, and rebuilt whenever you publish.
 // (To use a hand-designed image instead, delete this file and add
 // public/og.png + `images: ['/og.png']` to openGraph in layout.tsx.)
 
-export const alt = `${profile.name} — ${profile.role}`;
+export const alt = 'KHYATI.OS portfolio preview';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -19,7 +19,9 @@ const [display, mono] = await Promise.all([
 ]);
 
 export default async function Image() {
-  const [first, last] = profile.name.toUpperCase().split(' ');
+  const { profile } = await getContent();
+  const [first, ...rest] = profile.name.toUpperCase().split(' ');
+  const last = rest.join(' ');
 
   return new ImageResponse(
     (

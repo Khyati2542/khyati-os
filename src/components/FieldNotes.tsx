@@ -1,4 +1,4 @@
-import { achievements, articles, type Article } from '@/data/articles';
+import { articles, type Article } from '@/data/articles';
 import SectionHeading from './SectionHeading';
 
 const tilts = ['-rotate-[1.5deg]', 'rotate-[1deg]', '-rotate-[0.75deg]'];
@@ -32,7 +32,7 @@ function CardBody({ a }: { a: Article }) {
   );
 }
 
-export default function FieldNotes() {
+export default function FieldNotes({ achievements }: { achievements: string[] }) {
   return (
     <section id="notes" className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 lg:py-28">
       <SectionHeading index="05" kicker="Writing" solid="Field" outline="Notes" outlineClass="text-lime" />

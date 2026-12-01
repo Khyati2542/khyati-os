@@ -1,9 +1,7 @@
-import { profile } from '@/data/profile';
-
-export default function Ticker() {
+export default function Ticker({ words }: { words: string[] }) {
   // Each half holds the list twice so it's wider than any screen,
   // then the two halves slide left by 50% for a seamless loop.
-  const items = [...profile.ticker, ...profile.ticker];
+  const items = [...words, ...words];
 
   const half = (
     <ul className="flex shrink-0 items-center">
@@ -18,7 +16,7 @@ export default function Ticker() {
 
   return (
     <div className="overflow-hidden border-b-2 border-ink bg-lime text-ink">
-      <p className="sr-only">{profile.ticker.join(' · ')}</p>
+      <p className="sr-only">{words.join(' · ')}</p>
       <div
         aria-hidden
         className="flex w-max py-2 font-mono text-xs font-extrabold tracking-[0.18em] uppercase motion-safe:animate-marquee sm:text-sm"

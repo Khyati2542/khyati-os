@@ -1,10 +1,12 @@
-import { projects, type Project } from '@/data/projects';
+import type { Project } from '@/lib/content/types';
 import { toneBlock } from '@/lib/tones';
 import SectionHeading from './SectionHeading';
 import { tileVisuals } from './tiles';
 
-function ProjectTile({ project: p }: { project: Project }) {
-  const Visual = tileVisuals[p.id];
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function ProjectTile({ project: p, index }: { project: Project; index: number }) {
+  const Visual = p.visual ? tileVisuals[p.visual] : undefined;
 
   return (
     <li
@@ -13,7 +15,9 @@ function ProjectTile({ project: p }: { project: Project }) {
       } ${toneBlock[p.tone]}`}
     >
       <div className="flex items-center justify-between border-b-2 border-current/25 px-5 py-3 font-mono text-[11px] font-bold tracking-[0.18em] uppercase">
-        <span>{p.label}</span>
+        <span>
+          {pad(index + 1)} / {p.kind}
+        </span>
         <span aria-hidden className="tracking-normal opacity-60">
           ■ ■ ■
         </span>
@@ -55,13 +59,13 @@ function ProjectTile({ project: p }: { project: Project }) {
   );
 }
 
-export default function Shipped() {
+export default function Shipped({ projects }: { projects: Project[] }) {
   return (
     <section id="shipped" className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 lg:py-28">
       <SectionHeading index="02" kicker="Work" solid="Things I" outline="Shipped" />
       <ul className="mt-14 flex flex-wrap gap-6">
-        {projects.map((p) => (
-          <ProjectTile key={p.id} project={p} />
+        {projects.map((p, i) => (
+          <ProjectTile key={p.id} project={p} index={i} />
         ))}
       </ul>
     </section>

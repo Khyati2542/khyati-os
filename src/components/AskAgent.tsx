@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { prompts } from '@/data/prompts';
+import type { Prompt } from '@/lib/content/types';
 import SectionHeading from './SectionHeading';
 
 const CHARS_PER_TICK = 2;
 const TICK_MS = 20;
 
-export default function AskAgent() {
+export default function AskAgent({ prompts }: { prompts: Prompt[] }) {
   const [q, setQ] = useState(0); // selected prompt
   const [n, setN] = useState(0); // characters typed so far
   const [started, setStarted] = useState(false);

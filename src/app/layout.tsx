@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
-import { profile } from '@/data/profile';
+import { getContent } from '@/lib/content/store';
 import { siteUrl } from '@/lib/site';
 import './globals.css';
 
@@ -22,28 +22,31 @@ const sans = Inter({
   variable: '--font-inter',
 });
 
-const title = `${profile.name} — ${profile.role}`;
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile } = await getContent();
+  const title = `${profile.name} — ${profile.role}`;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
-  description: profile.tagline,
-  authors: [{ name: profile.name, url: profile.github }],
-  alternates: { canonical: '/' },
-  openGraph: {
-    type: 'website',
-    url: '/',
-    siteName: 'KHYATI.OS',
+  return {
+    metadataBase: new URL(siteUrl),
     title,
     description: profile.tagline,
-    // The share image comes from src/app/opengraph-image.tsx automatically.
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description: profile.tagline,
-  },
-};
+    authors: [{ name: profile.name, url: profile.github || undefined }],
+    alternates: { canonical: '/' },
+    openGraph: {
+      type: 'website',
+      url: '/',
+      siteName: 'KHYATI.OS',
+      title,
+      description: profile.tagline,
+      // The share image comes from src/app/opengraph-image.tsx automatically.
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: profile.tagline,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#0a0a0a',
